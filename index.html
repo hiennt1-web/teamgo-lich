@@ -46,6 +46,8 @@ button.go:hover:not(:disabled){background:#23805a}
 .day .n{font-size:13px;font-weight:600}
 .day.today .n{color:var(--red)}
 .day .t{font-size:10.5px;line-height:1.25;color:var(--teal-d);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.day .hn{font-size:11.5px;font-weight:600;line-height:1.25;color:var(--teal-d);overflow-wrap:anywhere}
+.day{min-height:78px}
 .day .tag{font-size:10px;font-weight:700;color:var(--teal)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid}
@@ -173,6 +175,8 @@ textarea{height:120px;font-size:12px}
             <input id="area" maxlength="80" placeholder="Ví dụ: Cầu Giấy, Hà Nội">
             <label for="time">Giờ đến</label>
             <input id="time" maxlength="30" placeholder="Ví dụ: 9h00">
+            <label for="wish">Mong muốn của Anh/Chị cần huynh đệ tháo gỡ <span style="color:var(--red)">(bắt buộc)</span></label>
+            <textarea id="wish" maxlength="300" style="height:80px;font-size:15px" placeholder="Ví dụ: dọn vườn, sửa mái nhà, trò chuyện về…"></textarea>
             <div class="row"><button class="pri" id="reg">Đăng ký làm chủ nhà</button></div>
           </div>
           <div class="row"><button id="goWeek" hidden>Xem &amp; đăng ký đi buổi này →</button></div>
@@ -319,7 +323,7 @@ function eventCard(key,r){
   if(key===todayIso)h.appendChild(el('span','badge','Hôm nay'));
   c.appendChild(h);
   const m=el('div','meta');
-  [['🏠 Chủ nhà',`${r.name} (${r.thon})`],['📍 Khu vực',r.area],['🕘 Giờ đến',r.time]].forEach(([k,v])=>{const d=el('div');d.append(el('b','',k+': '),document.createTextNode(v));m.appendChild(d)});
+  [['🏠 Chủ nhà',`${r.name} (${r.thon})`],['📍 Khu vực',r.area],['🕘 Giờ đến',r.time],...(r.wish?[['🤝 Mong muốn cần tháo gỡ',r.wish]]:[])].forEach(([k,v])=>{const d=el('div');d.append(el('b','',k+': '),document.createTextNode(v));m.appendChild(d)});
   c.appendChild(m);
   if(past){
     c.appendChild(el('div','joined','Buổi này đã diễn ra'));
@@ -404,7 +408,7 @@ function renderMonth(){
     const b=el('button','day'+(!open?' off':r?' taken':' free')+(key===sel?' sel':'')+(key===todayIso?' today':''));
     b.disabled=!open;
     b.appendChild(el('span','n',d));
-    if(r){b.appendChild(el('span','tag',`${r.thon} · 👥${r.going}`));b.appendChild(el('span','t',r.name))}
+    if(r){b.appendChild(el('span','tag',`${r.thon} · 👥${r.going}`));b.appendChild(el('span','hn','🏠 '+r.name))}
     else if(open)b.appendChild(el('span','t','Trống'));
     b.onclick=()=>{sel=key;msg('');renderMonth();panel()};
     box.appendChild(b);
@@ -426,7 +430,7 @@ function panel(){
   if(r){
     $('pSub').textContent='Đã có chủ nhà đăng ký ngày này.';
     info.hidden=false;info.textContent='';
-    [['Chủ nhà',r.name],['Thôn',r.thon],['Khu vực',r.area],['Giờ đến',r.time],['Người tham gia',r.going+' người']].forEach(([k,v])=>{const p=el('p');p.append(el('b','',k+': '),document.createTextNode(v));info.appendChild(p)});
+    [['Chủ nhà',r.name],['Thôn',r.thon],['Khu vực',r.area],['Giờ đến',r.time],...(r.wish?[['Mong muốn cần tháo gỡ',r.wish]]:[]),['Người tham gia',r.going+' người']].forEach(([k,v])=>{const p=el('p');p.append(el('b','',k+': '),document.createTextNode(v));info.appendChild(p)});
     gw.hidden=false;
     cancel.hidden=!(mineHost(sel)&&sel>=todayIso);
   }else if(!bookable(sel)){
@@ -441,12 +445,12 @@ $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);ren
 $('goWeek').onclick=()=>goWeek(sel);
 $('name').value=store('tg_name');$('thon').value=store('tg_thon');$('area').value=store('tg_area');
 $('reg').onclick=async()=>{
-  const v={date:sel,name:$('name').value.trim(),thon:$('thon').value,area:$('area').value.trim(),time:$('time').value.trim()};
-  if(!v.name||!v.thon||!v.area||!v.time){msg('Vui lòng điền đủ họ tên, thôn, khu vực và giờ đến.',true);return}
+  const v={date:sel,name:$('name').value.trim(),thon:$('thon').value,area:$('area').value.trim(),time:$('time').value.trim(),wish:$('wish').value.trim()};
+  if(!v.name||!v.thon||!v.area||!v.time||!v.wish){msg('Vui lòng điền đủ họ tên, thôn, khu vực, giờ đến và mong muốn cần tháo gỡ.',true);return}
   v.token=rnd();$('reg').disabled=true;
   try{
     await api('POST','/api/registrations',v);
-    jset('tg_tokens',sel,v.token);store('tg_name',v.name);store('tg_thon',v.thon);store('tg_area',v.area);$('time').value='';
+    jset('tg_tokens',sel,v.token);store('tg_name',v.name);store('tg_thon',v.thon);store('tg_area',v.area);$('time').value='';$('wish').value='';
     await load();msg('Đăng ký thành công ✓ Nhớ gửi thông tin chi tiết trong nhóm Zalo.');
   }catch(e){msg(e.message,true);await load()}
   $('reg').disabled=false;
@@ -512,6 +516,7 @@ $('aBtn').onclick=async()=>{
     d.events.forEach(e=>{
       const ps=d.participants.filter(p=>p.date===e.date);
       out.appendChild(el('h4','',`${dayLabel(e.date)} · nhà ${e.name} (${e.thon}) · ${e.area} · ${e.time} · ${ps.length} người`));
+      if(e.wish)out.appendChild(el('p','muted','🤝 Mong muốn: '+e.wish));
       const t=el('table');out.appendChild(el('div','tbl')).appendChild(t);
       fillTable(t,['#','Họ tên','Số điện thoại','Xuất phát','Thôn'],ps.map((p,i)=>[String(i+1),p.name,p.phone,p.origin,p.thon]),[]);
       ps.forEach(p=>csv.push([dayLabel(e.date),e.name,e.area,p.name,"'"+p.phone,p.origin,p.thon].map(q).join(',')));

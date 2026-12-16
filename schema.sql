@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   thon TEXT NOT NULL,
   area TEXT NOT NULL,
   time TEXT NOT NULL,
+  wish TEXT NOT NULL DEFAULT '',  -- mong muốn cần huynh đệ tháo gỡ
   token_hash TEXT NOT NULL,     -- băm của mã bí mật lưu trong trình duyệt chủ nhà, dùng để tự hủy
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
