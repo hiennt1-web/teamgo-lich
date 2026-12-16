@@ -179,6 +179,7 @@ textarea{height:120px;font-size:12px}
             <textarea id="wish" maxlength="300" style="height:80px;font-size:15px" placeholder="Ví dụ: dọn vườn, sửa mái nhà, trò chuyện về…"></textarea>
             <div class="row"><button class="pri" id="reg">Đăng ký làm chủ nhà</button></div>
           </div>
+          <div id="joinBox" style="margin-top:12px" hidden></div>
           <div class="row"><button id="goWeek" hidden>Xem &amp; đăng ký đi buổi này →</button></div>
           <div class="row"><button class="dng" id="cancel" hidden>Hủy đăng ký của tôi</button></div>
           <div class="msg" id="msg"></div>
@@ -423,7 +424,7 @@ function renderMonth(){
 function mineHost(date){return !!jget('tg_tokens')[date]}
 function panel(){
   const form=$('form'),info=$('info'),cancel=$('cancel'),gw=$('goWeek');
-  form.hidden=true;info.hidden=true;cancel.hidden=true;gw.hidden=true;
+  form.hidden=true;info.hidden=true;cancel.hidden=true;gw.hidden=true;$('joinBox').hidden=true;$('joinBox').textContent='';
   if(!sel){$('pTitle').textContent='Chọn một ngày';return}
   $('pTitle').textContent=dayLabel(sel);
   const r=regs[sel];
@@ -431,7 +432,16 @@ function panel(){
     $('pSub').textContent='Đã có chủ nhà đăng ký ngày này.';
     info.hidden=false;info.textContent='';
     [['Chủ nhà',r.name],['Thôn',r.thon],['Khu vực',r.area],['Giờ đến',r.time],...(r.wish?[['Mong muốn cần tháo gỡ',r.wish]]:[]),['Người tham gia',r.going+' người']].forEach(([k,v])=>{const p=el('p');p.append(el('b','',k+': '),document.createTextNode(v));info.appendChild(p)});
-    gw.hidden=false;
+    gw.hidden=false;gw.textContent='Xem danh sách người đi ở lịch tuần →';
+    if(sel>=todayIso){
+      const jb=$('joinBox');jb.hidden=false;
+      if(mine(sel)){
+        const j=el('div','joined');j.appendChild(el('span','','✓ Bạn đã đăng ký đi'));
+        const lb=el('button','','Hủy');lb.onclick=()=>leave(sel);j.appendChild(lb);jb.appendChild(j);
+      }else{
+        const gb=el('button','big go','🚗 Tôi đi');gb.onclick=()=>openJoin(sel,r);jb.appendChild(gb);
+      }
+    }else{info.appendChild(el('p','muted','Buổi này đã diễn ra.'))}
     cancel.hidden=!(mineHost(sel)&&sel>=todayIso);
   }else if(!bookable(sel)){
     $('pSub').textContent='Ngày này đã qua hoặc nằm ngoài thời gian mở đăng ký.';
