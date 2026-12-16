@@ -6,7 +6,7 @@
 <title>Lịch đăng ký TeamGo – Cộng đồng Khai Minh</title>
 <link rel="icon" href="logo.png">
 <style>
-:root{--teal:#458E91;--teal-d:#2B5A6E;--sky:#9FD2DC;--sky-l:#E4F3F6;--gold:#F6C244;--gold-l:#FDF1CC;--red:#EF4A3C;--cream:#FBF9EF;--card:#fff;--ink:#23323b;--mut:#66808a;--line:#dfe6e3}
+:root{--teal:#458E91;--teal-d:#2B5A6E;--sky:#9FD2DC;--sky-l:#E4F3F6;--gold:#F6C244;--gold-l:#FDF1CC;--red:#EF4A3C;--cream:#FBF9EF;--card:#fff;--ink:#23323b;--mut:#66808a;--line:#dfe6e3;--ok:#2f9e6e}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
 .wrap{max-width:1000px;margin:0 auto;padding:20px 16px 56px}
@@ -16,17 +16,23 @@ h1{font-size:25px;line-height:1.2;margin:0;color:var(--teal)}
 h1 b{color:var(--red)}
 .sub{margin:4px 0 0;color:var(--mut)}
 .intro{background:var(--sky-l);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;margin:0 0 16px;color:var(--teal-d)}
+.tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:9px;font-weight:600;color:var(--mut)}
+.tabs button.on{background:var(--teal);color:#fff}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:820px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.nav h2{margin:0;font-size:18px;color:var(--teal-d)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.nav h2{margin:0;font-size:18px;color:var(--teal-d);text-align:center}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px}
 button:hover:not(:disabled){border-color:var(--teal)}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
 button.pri:hover:not(:disabled){background:var(--teal-d)}
 button.dng{color:var(--red);border-color:var(--red)}
+button.big{width:100%;padding:14px;font-size:18px;font-weight:700;border-radius:12px}
+button.go{background:var(--ok);border-color:var(--ok);color:#fff}
+button.go:hover:not(:disabled){background:#23805a}
 .dow,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .dow div{text-align:center;color:var(--mut);font-size:12px;padding:4px 0}
 .dow div:last-child{color:var(--red)}
@@ -46,7 +52,7 @@ button.dng{color:var(--red);border-color:var(--red)}
 h3{margin:0 0 2px;font-size:16px;color:var(--teal-d)}
 .muted{color:var(--mut);font-size:13px}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
-input,select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 input:focus,select:focus{outline:2px solid var(--sky);border-color:var(--teal)}
 .row{display:flex;gap:8px;margin-top:12px}
 .msg{margin-top:8px;font-size:13px;color:var(--teal-d)}
@@ -56,6 +62,50 @@ input:focus,select:focus{outline:2px solid var(--sky);border-color:var(--teal)}
 .up{margin:12px 0 0;padding:0;list-style:none}
 .up li{padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .up small{color:var(--mut);display:block}
+/* tuần */
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.sd{text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 0;background:#fff}
+.sd small{display:block;font-size:11px;color:var(--mut)}
+.sd b{font-size:16px}
+.sd.today{border-color:var(--red)}
+.sd.ev{background:var(--gold-l);border-color:var(--gold)}
+.sd.open{background:var(--sky-l);border-color:var(--sky)}
+.ev-card{border:2px solid var(--gold);background:#fffdf4;border-radius:16px;padding:16px}
+.ev-card.empty{border-color:var(--sky);background:var(--sky-l)}
+.ev-card h3{font-size:18px}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--teal);border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.ev-card .meta{margin:8px 0 14px;color:var(--teal-d)}
+.ev-card .meta div{margin:2px 0}
+.cnt{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;padding:10px 12px;border-radius:10px;border:1px dashed var(--teal);background:#fff;color:var(--teal-d);font-weight:600}
+.cnt span:last-child{color:var(--teal)}
+.plist{list-style:none;margin:8px 0 0;padding:0;max-height:280px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.plist li{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.plist li:last-child{border:0}
+.plist small{color:var(--teal);font-weight:700}
+.joined{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:12px;background:#e6f6ee;border:1px solid var(--ok);color:#1d6e4c;font-weight:700}
+.joined button{font-weight:400}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+/* tổng kết */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{font-size:24px;color:var(--teal);display:block;line-height:1.2}
+.stat span{font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.num,th.num{text-align:right}
+.tbl{overflow:auto}
+.sec{margin-top:16px}
+textarea{height:120px;font-size:12px}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(20,40,46,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:0}
+#modal[hidden]{display:none}
+.sheet{background:#fff;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px 18px 22px}
+@media(min-width:560px){#modal{align-items:center;padding:16px}.sheet{border-radius:18px}}
+.sheet h3{font-size:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--teal-d);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:20;max-width:92vw;text-align:center}
+#toast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -67,143 +117,395 @@ input:focus,select:focus{outline:2px solid var(--sky);border-color:var(--teal)}
       <p class="sub">Cộng đồng Khai Minh · Chủ nhật tuần thứ 2 và thứ 4 mỗi tháng</p>
     </div>
   </header>
-  <p class="intro">TeamGo dựa trên sự tự nguyện: khi thấy thời điểm phù hợp, chủ nhà chọn một Chủ nhật trống để cộng đồng đến thăm. Thông tin chi tiết (địa chỉ, điều mong muốn được hỗ trợ) chủ nhà gửi riêng trong nhóm Zalo.</p>
-  <div class="grid">
+  <p class="intro">TeamGo dựa trên sự tự nguyện: chủ nhà chọn một Chủ nhật phù hợp, cộng đồng cùng đến thăm. Thông tin chi tiết (địa chỉ, điều mong muốn được hỗ trợ) chủ nhà gửi riêng trong nhóm Zalo.</p>
+
+  <div class="tabs" role="tablist">
+    <button data-tab="week" class="on">📅 Lịch tuần<br><small>Đăng ký đi</small></button>
+    <button data-tab="month">🏠 Lịch tháng<br><small>Chủ nhà đăng ký</small></button>
+    <button data-tab="sum">📊 Tổng kết</button>
+  </div>
+
+  <!-- ===== LỊCH TUẦN ===== -->
+  <section id="vWeek">
     <div class="card">
       <div class="nav">
-        <button id="prev" aria-label="Tháng trước">‹</button>
-        <h2 id="monthTitle"></h2>
-        <button id="next" aria-label="Tháng sau">›</button>
+        <button id="wPrev" aria-label="Tuần trước">‹ Tuần trước</button>
+        <h2 id="wTitle"></h2>
+        <button id="wNext" aria-label="Tuần sau">Tuần sau ›</button>
       </div>
-      <div class="dow"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
-      <div class="days" id="days"></div>
-      <div class="legend">
-        <span><i style="background:var(--sky-l);border-color:var(--sky)"></i>Còn trống</span>
-        <span><i style="background:var(--gold-l);border-color:var(--gold)"></i>Đã có chủ nhà</span>
-        <span><i style="background:#fff;border-color:var(--line);opacity:.5"></i>Không mở đăng ký</span>
-      </div>
+      <div class="strip" id="strip"></div>
+      <div id="wBody"></div>
+      <div class="row"><button id="wNextEv" style="width:100%">Đến buổi TeamGo sắp tới →</button></div>
     </div>
-    <div>
-      <div class="card" id="panel">
-        <h3 id="pTitle">Chọn một Chủ nhật</h3>
-        <div class="muted" id="pSub">Bấm vào ngày màu xanh để đăng ký, hoặc ngày màu vàng để xem chi tiết.</div>
-        <div id="info" class="info" hidden></div>
-        <div id="form" hidden>
-          <label for="name">Họ và tên chủ nhà</label>
-          <input id="name" maxlength="60" autocomplete="name">
-          <label for="thon">Thôn đang sinh hoạt</label>
-          <select id="thon"><option value="">— Chọn thôn —</option><option>HN01</option><option>HN02</option><option>HN03</option><option>SG01</option><option>DN01</option></select>
-          <label for="area">Khu vực (quận/huyện, phường/xã…)</label>
-          <input id="area" maxlength="80" placeholder="Ví dụ: Cầu Giấy, Hà Nội">
-          <label for="time">Giờ đến</label>
-          <input id="time" maxlength="30" placeholder="Ví dụ: 9h00">
-          <div class="row"><button class="pri" id="reg">Đăng ký</button></div>
+  </section>
+
+  <!-- ===== LỊCH THÁNG ===== -->
+  <section id="vMonth" hidden>
+    <div class="grid">
+      <div class="card">
+        <div class="nav">
+          <button id="prev" aria-label="Tháng trước">‹</button>
+          <h2 id="monthTitle"></h2>
+          <button id="next" aria-label="Tháng sau">›</button>
         </div>
-        <div class="row"><button class="dng" id="cancel" hidden>Hủy đăng ký của tôi</button></div>
-        <div class="msg" id="msg"></div>
+        <div class="dow"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
+        <div class="days" id="days"></div>
+        <div class="legend">
+          <span><i style="background:var(--sky-l);border-color:var(--sky)"></i>Còn trống</span>
+          <span><i style="background:var(--gold-l);border-color:var(--gold)"></i>Đã có chủ nhà</span>
+          <span><i style="background:#fff;border-color:var(--line);opacity:.5"></i>Không mở đăng ký</span>
+        </div>
       </div>
-      <div class="card" style="margin-top:16px">
-        <h3>Sắp diễn ra</h3>
-        <ul class="up" id="up"></ul>
+      <div>
+        <div class="card" id="panel">
+          <h3 id="pTitle">Chọn một Chủ nhật</h3>
+          <div class="muted" id="pSub">Bấm vào ngày màu xanh để đăng ký làm chủ nhà, hoặc ngày màu vàng để xem chi tiết.</div>
+          <div id="info" class="info" hidden></div>
+          <div id="form" hidden>
+            <label for="name">Họ và tên chủ nhà</label>
+            <input id="name" maxlength="60" autocomplete="name">
+            <label for="thon">Thôn đang sinh hoạt</label>
+            <select id="thon"><option value="">— Chọn thôn —</option><option>HN01</option><option>HN02</option><option>HN03</option><option>SG01</option><option>DN01</option></select>
+            <label for="area">Khu vực (quận/huyện, phường/xã…)</label>
+            <input id="area" maxlength="80" placeholder="Ví dụ: Cầu Giấy, Hà Nội">
+            <label for="time">Giờ đến</label>
+            <input id="time" maxlength="30" placeholder="Ví dụ: 9h00">
+            <div class="row"><button class="pri" id="reg">Đăng ký làm chủ nhà</button></div>
+          </div>
+          <div class="row"><button id="goWeek" hidden>Xem &amp; đăng ký đi buổi này →</button></div>
+          <div class="row"><button class="dng" id="cancel" hidden>Hủy đăng ký của tôi</button></div>
+          <div class="msg" id="msg"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Sắp diễn ra</h3>
+          <ul class="up" id="up"></ul>
+        </div>
       </div>
     </div>
+  </section>
+
+  <!-- ===== TỔNG KẾT ===== -->
+  <section id="vSum" hidden>
+    <div class="stats">
+      <div class="stat"><b id="s1">–</b><span>buổi TeamGo đã tổ chức</span></div>
+      <div class="stat"><b id="s2">–</b><span>lượt tham gia</span></div>
+      <div class="stat"><b id="s3">–</b><span>người đã tham gia</span></div>
+      <div class="stat"><b id="s4">–</b><span>trung bình người/buổi</span></div>
+    </div>
+    <div class="card">
+      <h3>Các buổi đã tổ chức</h3>
+      <div class="tbl"><table id="tEvents"></table></div>
+    </div>
+    <div class="grid sec">
+      <div class="card"><h3>Theo thôn (lượt tham gia)</h3><div class="tbl"><table id="tThon"></table></div></div>
+      <div class="card"><h3>Người tham gia nhiều nhất</h3><div class="tbl"><table id="tPeople"></table></div></div>
+    </div>
+    <div class="card sec">
+      <h3>Xuất dữ liệu</h3>
+      <div class="muted">Mỗi dòng là một lượt tham gia, dán được vào Excel hoặc Google Sheets.</div>
+      <div class="row"><button id="csvBtn">Sao chép dữ liệu (CSV)</button></div>
+      <textarea id="csvBox" hidden readonly></textarea>
+    </div>
+  </section>
+</div>
+
+<!-- hộp xác nhận đi TeamGo -->
+<div id="modal" hidden>
+  <div class="sheet">
+    <h3 id="mTitle">Xác nhận đăng ký đi</h3>
+    <div class="muted" id="mSub"></div>
+    <label for="mName">Họ và tên của bạn</label>
+    <input id="mName" maxlength="60" autocomplete="name">
+    <label for="mThon">Thôn đang sinh hoạt</label>
+    <select id="mThon"><option value="">— Chọn thôn —</option><option>HN01</option><option>HN02</option><option>HN03</option><option>SG01</option><option>DN01</option></select>
+    <div class="msg" id="mMsg"></div>
+    <div class="row"><button id="mCancel">Để sau</button><button class="pri go" id="mOk" style="flex:1;font-weight:700">Xác nhận đi</button></div>
   </div>
 </div>
+<div id="toast" hidden></div>
+
 <script>
 const LAST="2027-12-31";
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const vnDate=s=>{const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
 const today=new Date();today.setHours(0,0,0,0);
 const todayIso=iso(today);
-let view=new Date(today.getFullYear(),today.getMonth(),1), sel=null, regs={}, busy=false;
+const DOW=['CN','T2','T3','T4','T5','T6','T7'];
+
+let tab='week', view=new Date(today.getFullYear(),today.getMonth(),1), sel=null, regs={};
+let weekStart=null, openList=null, lists={}, sum=null, loaded=false;
 
 function openDay(d){return d.getDay()===0&&[2,4].includes(Math.ceil(d.getDate()/7))}
-function tokens(){try{return JSON.parse(localStorage.getItem('tg_tokens')||'{}')}catch(e){return {}}}
-function setToken(date,t){try{const o=tokens();if(t)o[date]=t;else delete o[date];localStorage.setItem('tg_tokens',JSON.stringify(o))}catch(e){}}
-function mem(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+function monday(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+function jget(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}}
+function jset(k,date,t){try{const o=jget(k);if(t)o[date]=t;else delete o[date];localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
 function rnd(){const a=new Uint8Array(20);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function toast(t){const b=$('toast');b.textContent=t;b.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>b.hidden=true,4000)}
 function msg(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'')}
-const vnDate=s=>{const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+async function api(method,path,body){
+  const res=await fetch(path,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(j.error||'Có lỗi xảy ra.');
+  return j;
+}
+function nextEventKey(){return Object.keys(regs).sort().find(k=>k>=todayIso)||null}
 
-function render(){
+/* ---------- tab ---------- */
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('vWeek').hidden=t!=='week';$('vMonth').hidden=t!=='month';$('vSum').hidden=t!=='sum';
+  if(t==='sum')loadSummary();else render();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function goWeek(key){weekStart=monday(parse(key));setTab('week');window.scrollTo(0,0)}
+
+/* ---------- LỊCH TUẦN ---------- */
+function mine(date){return !!jget('tg_ptokens')[date]}
+function renderWeek(){
+  const sun=new Date(weekStart);sun.setDate(sun.getDate()+6);
+  const key=iso(sun);
+  $('wTitle').textContent=`Tuần ${weekStart.getDate()}/${weekStart.getMonth()+1} – ${sun.getDate()}/${sun.getMonth()+1}/${sun.getFullYear()}`;
+  const strip=$('strip');strip.textContent='';
+  for(let i=0;i<7;i++){
+    const d=new Date(weekStart);d.setDate(d.getDate()+i);
+    const c=el('div','sd'+(iso(d)===todayIso?' today':'')+(i===6&&regs[key]?' ev':i===6&&openDay(d)?' open':''));
+    c.append(el('small','',DOW[d.getDay()]),el('b','',d.getDate()));
+    strip.appendChild(c);
+  }
+  const body=$('wBody');body.textContent='';
+  const r=regs[key];
+  if(!openDay(sun)){
+    body.appendChild(el('p','muted','Tuần này không có TeamGo (chỉ Chủ nhật tuần thứ 2 và thứ 4 mỗi tháng). Bấm "Tuần sau" hoặc nút bên dưới để tìm buổi gần nhất.'));
+  }else if(!r){
+    const c=el('div','ev-card empty');
+    c.appendChild(el('h3','',`Chủ nhật ${vnDate(key)}`));
+    c.appendChild(el('p','meta','Chưa có chủ nhà đăng ký buổi này.'));
+    if(key>=todayIso&&key<=LAST){
+      const b=el('button','pri big','Tôi muốn làm chủ nhà buổi này');
+      b.onclick=()=>{sel=key;view=new Date(sun.getFullYear(),sun.getMonth(),1);setTab('month');panel()};
+      c.appendChild(b);
+    }
+    body.appendChild(c);
+  }else{
+    body.appendChild(eventCard(key,r));
+  }
+  $('wPrev').disabled=false;
+  $('wNext').disabled=sun>=parse(LAST);
+}
+function eventCard(key,r){
+  const past=key<todayIso, isMine=mine(key);
+  const c=el('div','ev-card');
+  const h=el('h3','',`Chủ nhật ${vnDate(key)}`);
+  if(key===todayIso)h.appendChild(el('span','badge','Hôm nay'));
+  c.appendChild(h);
+  const m=el('div','meta');
+  [['🏠 Chủ nhà',`${r.name} (${r.thon})`],['📍 Khu vực',r.area],['🕘 Giờ đến',r.time]].forEach(([k,v])=>{const d=el('div');const b=el('b','',k+': ');d.append(b,document.createTextNode(v));m.appendChild(d)});
+  c.appendChild(m);
+  if(past){
+    c.appendChild(el('div','joined','Buổi này đã diễn ra'));
+  }else if(isMine){
+    const j=el('div','joined');
+    j.appendChild(el('span','','✓ Bạn đã đăng ký đi'));
+    const b=el('button','','Hủy');
+    b.onclick=()=>leave(key);
+    j.appendChild(b);c.appendChild(j);
+  }else{
+    const b=el('button','big go','🚗 Tôi đi');
+    b.onclick=()=>openJoin(key,r);
+    c.appendChild(b);
+  }
+  const cnt=el('button','cnt');
+  cnt.append(el('span','',`👥 ${r.going} người tham gia`),el('span','',openList===key?'Thu gọn ▲':'Xem danh sách ›'));
+  cnt.onclick=()=>toggleList(key);
+  c.appendChild(cnt);
+  if(openList===key){
+    const ul=el('ul','plist');
+    const list=lists[key];
+    if(!list)ul.appendChild(el('li','muted','Đang tải…'));
+    else if(!list.length)ul.appendChild(el('li','muted','Chưa có ai đăng ký đi.'));
+    else list.forEach((p,i)=>{const li=el('li');li.appendChild(el('span','',`${i+1}. ${p.name}`));li.appendChild(el('small','',p.thon));ul.appendChild(li)});
+    c.appendChild(ul);
+  }
+  if(key===todayIso)c.appendChild(el('p','note','Hôm nay bạn có đến mà chưa đăng ký? Chỉ cần bấm "Tôi đi" là xong.'));
+  else if(!past)c.appendChild(el('p','note','Sau khi bấm "Tôi đi", Ban tổ chức sẽ dựa vào danh sách để sắp xếp xe.'));
+  return c;
+}
+async function toggleList(key){
+  if(openList===key){openList=null;render();return}
+  openList=key;lists[key]=null;render();
+  await refreshList(key);
+}
+async function refreshList(key){
+  try{lists[key]=await api('GET','/api/participants?date='+key)}catch(e){lists[key]=[]}
+  if(openList===key&&tab==='week')render();
+}
+
+/* ---------- xác nhận đi ---------- */
+let joinKey=null;
+function openJoin(key,r){
+  joinKey=key;
+  $('mSub').textContent=`Chủ nhật ${vnDate(key)} · nhà ${r.name} (${r.thon}) · ${r.area} · ${r.time}`;
+  $('mName').value=store('tg_pname');$('mThon').value=store('tg_pthon');
+  $('mMsg').textContent='';$('mMsg').className='msg';
+  $('modal').hidden=false;
+  if(!$('mName').value)$('mName').focus();
+}
+$('mCancel').onclick=()=>$('modal').hidden=true;
+$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').hidden=true};
+$('mOk').onclick=async()=>{
+  const name=$('mName').value.trim(),thon=$('mThon').value;
+  const mm=$('mMsg');
+  if(!name||!thon){mm.textContent='Vui lòng nhập họ tên và chọn thôn.';mm.className='msg err';return}
+  const token=rnd();$('mOk').disabled=true;
+  try{
+    await api('POST','/api/participants',{date:joinKey,name,thon,token});
+    jset('tg_ptokens',joinKey,token);store('tg_pname',name);store('tg_pthon',thon);
+    $('modal').hidden=true;
+    toast('Đăng ký đi thành công ✓ Ban tổ chức sẽ sắp xếp xe.');
+    await load();lists[joinKey]=null;if(openList===joinKey)refreshList(joinKey);
+  }catch(e){mm.textContent=e.message;mm.className='msg err'}
+  $('mOk').disabled=false;
+};
+async function leave(key){
+  const token=jget('tg_ptokens')[key];if(!token)return;
+  try{await api('DELETE','/api/participants',{date:key,token});jset('tg_ptokens',key,null);toast('Đã hủy đăng ký đi.');await load();if(openList===key)refreshList(key)}
+  catch(e){toast(e.message)}
+}
+
+/* ---------- LỊCH THÁNG (chủ nhà) ---------- */
+function renderMonth(){
   $('monthTitle').textContent=`Tháng ${view.getMonth()+1}/${view.getFullYear()}`;
-  const first=new Date(view.getFullYear(),view.getMonth(),1), lead=(first.getDay()+6)%7;
+  const first=new Date(view.getFullYear(),view.getMonth(),1),lead=(first.getDay()+6)%7;
   const dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
   const box=$('days');box.textContent='';
-  for(let i=0;i<lead;i++){const e=document.createElement('div');e.className='day blank';box.appendChild(e)}
+  for(let i=0;i<lead;i++)box.appendChild(el('div','day blank'));
   for(let d=1;d<=dim;d++){
     const dt=new Date(view.getFullYear(),view.getMonth(),d),key=iso(dt);
-    const open=openDay(dt)&&key>=todayIso&&key<=LAST, r=regs[key];
-    const b=document.createElement('button');
-    b.className='day'+(!open?' off':r?' taken':' free')+(key===sel?' sel':'')+(key===todayIso?' today':'');
+    const open=openDay(dt)&&key<=LAST, r=regs[key];
+    const b=el('button','day'+(!open?' off':r?' taken':' free')+(key===sel?' sel':'')+(key===todayIso?' today':''));
     b.disabled=!open;
-    const n=document.createElement('span');n.className='n';n.textContent=d;b.appendChild(n);
-    if(open&&r){const g=document.createElement('span');g.className='tag';g.textContent=r.thon;const t=document.createElement('span');t.className='t';t.textContent=r.name;b.append(g,t)}
-    else if(open){const t=document.createElement('span');t.className='t';t.textContent='Còn trống';b.appendChild(t)}
-    b.onclick=()=>{sel=key;msg('');render();panel()};
+    b.appendChild(el('span','n',d));
+    if(open&&r){b.appendChild(el('span','tag',`${r.thon} · 👥${r.going}`));b.appendChild(el('span','t',r.name))}
+    else if(open&&key>=todayIso)b.appendChild(el('span','t','Còn trống'));
+    else if(open)b.appendChild(el('span','t','—'));
+    b.onclick=()=>{sel=key;msg('');renderMonth();panel()};
     box.appendChild(b);
   }
   $('prev').disabled=view<=new Date(today.getFullYear(),today.getMonth(),1);
   $('next').disabled=view>=new Date(2027,11,1);
   const up=$('up');up.textContent='';
-  const keys=Object.keys(regs).sort();
-  if(!keys.length){const li=document.createElement('li');li.className='muted';li.textContent='Chưa có chủ nhà nào đăng ký.';up.appendChild(li)}
-  keys.forEach(k=>{const r=regs[k],li=document.createElement('li');li.textContent=`${vnDate(k)} · ${r.name} (${r.thon})`;const s=document.createElement('small');s.textContent=`${r.area} · ${r.time}`;li.appendChild(s);up.appendChild(li)});
+  const keys=Object.keys(regs).sort().filter(k=>k>=todayIso);
+  if(!keys.length)up.appendChild(el('li','muted','Chưa có chủ nhà nào đăng ký.'));
+  keys.forEach(k=>{const r=regs[k],li=el('li','',`${vnDate(k)} · ${r.name} (${r.thon})`);li.appendChild(el('small','',`${r.area} · ${r.time} · ${r.going} người đi`));up.appendChild(li)});
 }
+function mineHost(date){return !!jget('tg_tokens')[date]}
 function panel(){
-  const form=$('form'),info=$('info'),cancel=$('cancel');
-  form.hidden=true;info.hidden=true;cancel.hidden=true;
+  const form=$('form'),info=$('info'),cancel=$('cancel'),gw=$('goWeek');
+  form.hidden=true;info.hidden=true;cancel.hidden=true;gw.hidden=true;
   if(!sel){$('pTitle').textContent='Chọn một Chủ nhật';return}
   $('pTitle').textContent=`Chủ nhật ${vnDate(sel)}`;
   const r=regs[sel];
   if(r){
     $('pSub').textContent='Đã có chủ nhà đăng ký ngày này.';
     info.hidden=false;info.textContent='';
-    [['Chủ nhà',r.name],['Thôn',r.thon],['Khu vực',r.area],['Giờ đến',r.time]].forEach(([k,v])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v));info.appendChild(p)});
-    cancel.hidden=!tokens()[sel];
+    [['Chủ nhà',r.name],['Thôn',r.thon],['Khu vực',r.area],['Giờ đến',r.time],['Người tham gia',r.going+' người']].forEach(([k,v])=>{const p=el('p');p.append(el('b','',k+': '),document.createTextNode(v));info.appendChild(p)});
+    gw.hidden=false;
+    cancel.hidden=!(mineHost(sel)&&sel>=todayIso);
+  }else if(sel<todayIso){
+    $('pSub').textContent='Ngày này đã qua.';
   }else{
-    $('pSub').textContent='Ngày này còn trống. Điền thông tin để đăng ký.';
+    $('pSub').textContent='Ngày này còn trống. Điền thông tin để đăng ký làm chủ nhà.';
     form.hidden=false;
   }
 }
-$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
-$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
-$('name').value=mem('tg_name');$('thon').value=mem('tg_thon');$('area').value=mem('tg_area');
-
-async function load(){
-  try{
-    const res=await fetch('/api/registrations');
-    if(!res.ok)throw 0;
-    const list=await res.json();regs={};list.forEach(r=>regs[r.date]=r);
-    // dọn mã của những đăng ký đã không còn
-    const t=tokens();Object.keys(t).forEach(k=>{if(!regs[k])setToken(k,null)});
-    render();panel();
-  }catch(e){msg('Chưa tải được lịch. Vui lòng tải lại trang.',true)}
-}
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderMonth()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderMonth()};
+$('goWeek').onclick=()=>goWeek(sel);
+$('name').value=store('tg_name');$('thon').value=store('tg_thon');$('area').value=store('tg_area');
 $('reg').onclick=async()=>{
   const v={date:sel,name:$('name').value.trim(),thon:$('thon').value,area:$('area').value.trim(),time:$('time').value.trim()};
   if(!v.name||!v.thon||!v.area||!v.time){msg('Vui lòng điền đủ họ tên, thôn, khu vực và giờ đến.',true);return}
-  v.token=rnd();busy=true;$('reg').disabled=true;
+  v.token=rnd();$('reg').disabled=true;
   try{
-    const res=await fetch('/api/registrations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(v)});
-    const j=await res.json().catch(()=>({}));
-    if(!res.ok){msg(j.error||'Không đăng ký được.',true);await load();}
-    else{setToken(sel,v.token);mem('tg_name',v.name);mem('tg_thon',v.thon);mem('tg_area',v.area);$('time').value='';await load();msg('Đăng ký thành công ✓ Nhớ gửi thông tin chi tiết trong nhóm Zalo.')}
-  }catch(e){msg('Lỗi kết nối. Vui lòng thử lại.',true)}
-  busy=false;$('reg').disabled=false;
+    await api('POST','/api/registrations',v);
+    jset('tg_tokens',sel,v.token);store('tg_name',v.name);store('tg_thon',v.thon);store('tg_area',v.area);$('time').value='';
+    await load();msg('Đăng ký thành công ✓ Nhớ gửi thông tin chi tiết trong nhóm Zalo.');
+  }catch(e){msg(e.message,true);await load()}
+  $('reg').disabled=false;
 };
 $('cancel').onclick=async()=>{
-  const t=tokens()[sel];if(!t)return;
+  const t=jget('tg_tokens')[sel];if(!t)return;
   $('cancel').disabled=true;
-  try{
-    const res=await fetch('/api/registrations',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({date:sel,token:t})});
-    const j=await res.json().catch(()=>({}));
-    if(!res.ok)msg(j.error||'Không hủy được.',true);
-    else{setToken(sel,null);await load();msg('Đã hủy đăng ký.')}
-  }catch(e){msg('Lỗi kết nối. Vui lòng thử lại.',true)}
+  try{await api('DELETE','/api/registrations',{date:sel,token:t});jset('tg_tokens',sel,null);await load();msg('Đã hủy đăng ký.')}
+  catch(e){msg(e.message,true)}
   $('cancel').disabled=false;
 };
+
+/* ---------- TỔNG KẾT ---------- */
+async function loadSummary(){
+  try{sum=await api('GET','/api/summary')}catch(e){toast('Chưa tải được dữ liệu tổng kết.');return}
+  renderSummary();
+}
+function fillTable(t,head,rows,numCols){
+  t.textContent='';
+  const tr=el('tr');head.forEach((h,i)=>tr.appendChild(el('th',numCols.includes(i)?'num':'',h)));
+  const th=el('thead');th.appendChild(tr);t.appendChild(th);
+  const tb=el('tbody');
+  if(!rows.length){const r=el('tr');const c=el('td','muted','Chưa có dữ liệu.');c.colSpan=head.length;r.appendChild(c);tb.appendChild(r)}
+  rows.forEach(r=>{const x=el('tr');r.forEach((v,i)=>x.appendChild(el('td',numCols.includes(i)?'num':'',v)));tb.appendChild(x)});
+  t.appendChild(tb);
+}
+function renderSummary(){
+  const held=sum.events.filter(e=>e.date<=todayIso);
+  const heldSet=new Set(held.map(e=>e.date));
+  const parts=sum.participants.filter(p=>heldSet.has(p.date));
+  const pk=p=>p.name.normalize('NFC').toLowerCase()+'|'+p.thon;
+  const people=new Map();
+  parts.forEach(p=>{const k=pk(p);const o=people.get(k)||{name:p.name,thon:p.thon,n:0};o.n++;people.set(k,o)});
+  $('s1').textContent=held.length;$('s2').textContent=parts.length;$('s3').textContent=people.size;
+  $('s4').textContent=held.length?(parts.length/held.length).toFixed(1):'0';
+  const byDate={};parts.forEach(p=>(byDate[p.date]=byDate[p.date]||[]).push(p));
+  const rows=held.slice().reverse().map(e=>[vnDate(e.date),`${e.name} (${e.thon})`,e.area,String((byDate[e.date]||[]).length)]);
+  fillTable($('tEvents'),['Ngày','Chủ nhà','Khu vực','Số người'],rows,[3]);
+  const th={};parts.forEach(p=>th[p.thon]=(th[p.thon]||0)+1);
+  fillTable($('tThon'),['Thôn','Lượt'],Object.entries(th).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,String(v)]),[1]);
+  const top=[...people.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).slice(0,15);
+  fillTable($('tPeople'),['Họ tên','Thôn','Số buổi'],top.map(p=>[p.name,p.thon,String(p.n)]),[2]);
+  const evMap={};held.forEach(e=>evMap[e.date]=e);
+  const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+  $('csvBox').value=['Ngày,Chủ nhà,Thôn chủ nhà,Khu vực,Người tham gia,Thôn người tham gia',
+    ...parts.map(p=>{const e=evMap[p.date];return [vnDate(p.date),e.name,e.thon,e.area,p.name,p.thon].map(q).join(',')})].join('\n');
+}
+$('csvBtn').onclick=async()=>{
+  if(!sum)return;
+  const box=$('csvBox');
+  try{await navigator.clipboard.writeText(box.value);toast('Đã sao chép. Dán vào Excel hoặc Google Sheets.')}
+  catch(e){box.hidden=false;box.select();toast('Hãy chọn và sao chép nội dung bên dưới.')}
+};
+
+/* ---------- tải dữ liệu ---------- */
+$('wPrev').onclick=()=>{weekStart.setDate(weekStart.getDate()-7);openList=null;render()};
+$('wNext').onclick=()=>{weekStart.setDate(weekStart.getDate()+7);openList=null;render()};
+$('wNextEv').onclick=()=>{const k=nextEventKey();if(k){weekStart=monday(parse(k));openList=null;render()}else toast('Chưa có chủ nhà nào đăng ký buổi sắp tới.')};
+function render(){if(tab==='week')renderWeek();else if(tab==='month'){renderMonth();panel()}}
+async function load(){
+  try{
+    const list=await api('GET','/api/registrations');
+    regs={};list.forEach(r=>regs[r.date]=r);
+    // dọn mã của những đăng ký đã không còn
+    const tk=jget('tg_tokens');Object.keys(tk).forEach(k=>{if(!regs[k])jset('tg_tokens',k,null)});
+    const pt=jget('tg_ptokens');Object.keys(pt).forEach(k=>{if(!regs[k])jset('tg_ptokens',k,null)});
+    if(!loaded){loaded=true;const k=nextEventKey();weekStart=monday(k?parse(k):today)}
+    render();
+  }catch(e){toast('Chưa tải được lịch. Vui lòng tải lại trang.')}
+}
+weekStart=monday(today);
 render();load();
 </script>
 </body>
