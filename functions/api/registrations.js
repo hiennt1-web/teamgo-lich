@@ -28,7 +28,7 @@ const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, m
 
 export async function onRequestGet({ env }) {
   const { results } = await env.DB.prepare(
-    `SELECT r.date, r.name, r.thon, r.area, r.time,
+    `SELECT r.date, r.name, r.thon, r.area, r.time, r.wish,
             (SELECT COUNT(*) FROM participants p WHERE p.date = r.date) AS going
      FROM registrations r ORDER BY r.date`
   ).all();
@@ -39,16 +39,17 @@ export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch { return json({ error: "Dữ liệu không hợp lệ." }, 400); }
   const date = clean(b.date, 10), name = clean(b.name, 60), thon = clean(b.thon, 10);
-  const area = clean(b.area, 80), time = clean(b.time, 30), token = clean(b.token, 80);
+  const area = clean(b.area, 80), time = clean(b.time, 30), wish = clean(b.wish, 300), token = clean(b.token, 80);
   if (!validDate(date)) return json({ error: "Ngày không hợp lệ." }, 400);
   if (date < todayVN() || date > LAST_DAY) return json({ error: "Ngày nằm ngoài thời gian mở đăng ký." }, 400);
   if (!name || !area || !time) return json({ error: "Vui lòng nhập đủ họ tên, khu vực và giờ đến." }, 400);
+  if (!wish) return json({ error: "Vui lòng nhập mong muốn cần huynh đệ tháo gỡ." }, 400);
   if (!THON.includes(thon)) return json({ error: "Thôn không hợp lệ." }, 400);
   if (token.length < 16) return json({ error: "Thiếu mã xác nhận." }, 400);
   try {
     await env.DB.prepare(
-      "INSERT INTO registrations (date, name, thon, area, time, token_hash) VALUES (?, ?, ?, ?, ?, ?)"
-    ).bind(date, name, thon, area, time, await sha256(token)).run();
+      "INSERT INTO registrations (date, name, thon, area, time, wish, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(date, name, thon, area, time, wish, await sha256(token)).run();
   } catch (e) {
     return json({ error: "Ngày này đã có chủ nhà đăng ký." }, 409);
   }

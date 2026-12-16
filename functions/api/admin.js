@@ -24,7 +24,7 @@ export async function onRequestGet({ request, env }) {
   const all = new URL(request.url).searchParams.get("all") === "1";
   const from = all ? "0000-00-00" : todayVN();
   const [ev, pa] = await env.DB.batch([
-    env.DB.prepare("SELECT date, name, thon, area, time FROM registrations WHERE date >= ? ORDER BY date").bind(from),
+    env.DB.prepare("SELECT date, name, thon, area, time, wish FROM registrations WHERE date >= ? ORDER BY date").bind(from),
     env.DB.prepare(
       "SELECT date, name, thon, phone, origin FROM participants WHERE date >= ? ORDER BY date, created_at"
     ).bind(from),
