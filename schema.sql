@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS registrations (
-  date TEXT PRIMARY KEY,        -- YYYY-MM-DD (mỗi Chủ nhật tuần 2 và 4 chỉ có một chủ nhà)
+  date TEXT PRIMARY KEY,        -- YYYY-MM-DD (mỗi ngày chỉ có một chủ nhà)
   name TEXT NOT NULL,
   thon TEXT NOT NULL,
   area TEXT NOT NULL,
@@ -10,10 +10,12 @@ CREATE TABLE IF NOT EXISTS registrations (
 
 CREATE TABLE IF NOT EXISTS participants (
   date TEXT NOT NULL,           -- buổi TeamGo (trùng registrations.date)
-  pkey TEXT NOT NULL,           -- tên chuẩn hóa + thôn, để mỗi người chỉ đăng ký một lần mỗi buổi
+  pkey TEXT NOT NULL,           -- tên chuẩn hóa + số điện thoại, để không đăng ký trùng một buổi
   name TEXT NOT NULL,
   thon TEXT NOT NULL,
   token_hash TEXT NOT NULL,     -- băm mã bí mật trong trình duyệt người đăng ký, dùng để tự hủy
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  phone TEXT NOT NULL DEFAULT '',   -- chỉ Ban tổ chức xem được
+  origin TEXT NOT NULL DEFAULT '',  -- địa điểm xuất phát, để sắp xếp xe
   PRIMARY KEY (date, pkey)
 );
