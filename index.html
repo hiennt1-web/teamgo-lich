@@ -103,6 +103,14 @@ td.num,th.num{text-align:right}
 .sec{margin-top:16px}
 textarea{height:120px;font-size:12px}
 .admin h4{margin:14px 0 4px;color:var(--teal-d);font-size:15px}
+#adminLink{position:fixed;right:10px;bottom:8px;font-size:11px;color:var(--mut);opacity:.35;text-decoration:none;padding:4px 6px;z-index:5}
+#adminLink:hover{opacity:.9}
+.aev{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fff}
+.aev h4{margin:0 0 6px;color:var(--teal-d)}
+.aev .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){.aev .grid2{grid-template-columns:1fr}}
+.aev label{margin:6px 0 2px}
+.aev .row button{flex:none}
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(20,40,46,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:0}
 #modal[hidden]{display:none}
@@ -208,15 +216,6 @@ textarea{height:120px;font-size:12px}
       <div class="card"><h3>Theo thôn (lượt tham gia)</h3><div class="tbl"><table id="tThon"></table></div></div>
       <div class="card"><h3>Người tham gia nhiều nhất</h3><div class="tbl"><table id="tPeople"></table></div></div>
     </div>
-    <div class="card sec admin">
-      <h3>🔒 Dành cho Ban tổ chức: sắp xếp xe</h3>
-      <div class="muted">Số điện thoại và địa điểm xuất phát của người đi chỉ hiện khi nhập đúng mã Ban tổ chức.</div>
-      <label for="akey">Mã Ban tổ chức</label>
-      <input id="akey" type="password" autocomplete="off">
-      <div class="row"><button class="pri" id="aBtn">Mở danh sách</button></div>
-      <div class="msg" id="aMsg"></div>
-      <div id="aOut"></div>
-    </div>
     <div class="card sec">
       <h3>Xuất dữ liệu tổng kết</h3>
       <div class="muted">Mỗi dòng là một lượt tham gia (không gồm số điện thoại), dán được vào Excel hoặc Google Sheets.</div>
@@ -225,6 +224,23 @@ textarea{height:120px;font-size:12px}
     </div>
   </section>
 </div>
+
+<section class="wrap" id="vAdmin" hidden style="padding-top:0">
+  <div class="card">
+    <div class="nav"><h3 style="margin:0">🔧 Quản lý (Admin)</h3><button id="aClose">← Về trang chính</button></div>
+    <div id="aLogin">
+      <label for="akey">Mật khẩu Admin</label>
+      <input id="akey" type="password" autocomplete="current-password">
+      <div class="row"><button class="pri" id="aBtn">Đăng nhập</button></div>
+    </div>
+    <div id="aPanel" hidden>
+      <div class="row" style="margin-top:0"><button id="aReload">Tải lại</button><button id="aCsv">Sao chép danh sách xếp xe (CSV)</button><button id="aOut">Đăng xuất</button></div>
+      <div id="aList"></div>
+    </div>
+    <div class="msg" id="aMsg"></div>
+  </div>
+</section>
+<a id="adminLink" href="#admin">Admin</a>
 
 <!-- hộp xác nhận đi TeamGo -->
 <div id="modal" hidden>
@@ -510,35 +526,78 @@ $('csvBtn').onclick=async()=>{
   catch(e){box.hidden=false;box.select();toast('Hãy chọn và sao chép nội dung bên dưới.')}
 };
 
-/* ---------- Ban tổ chức: xếp xe ---------- */
-$('akey').value=(()=>{try{return sessionStorage.getItem('tg_akey')||''}catch(e){return ''}})();
-$('aBtn').onclick=async()=>{
-  const key=$('akey').value.trim(),m=$('aMsg'),out=$('aOut');
-  m.className='msg';m.textContent='';out.textContent='';
-  if(!key){m.textContent='Vui lòng nhập mã Ban tổ chức.';m.className='msg err';return}
-  $('aBtn').disabled=true;
-  try{
-    const d=await api('GET','/api/admin',null,{'x-admin-key':key});
-    try{sessionStorage.setItem('tg_akey',key)}catch(e){}
-    if(!d.events.length){m.textContent='Chưa có buổi nào sắp tới.';return}
-    const q=s=>`"${String(s).replace(/"/g,'""')}"`;
-    const csv=['Ngày,Chủ nhà,Khu vực,Họ tên,Số điện thoại,Xuất phát,Thôn'];
-    d.events.forEach(e=>{
-      const ps=d.participants.filter(p=>p.date===e.date);
-      out.appendChild(el('h4','',`${dayLabel(e.date)} · nhà ${e.name} (${e.thon}) · ${e.area} · ${e.time} · ${ps.length} người`));
-      if(e.wish)out.appendChild(el('p','muted','🤝 Mong muốn: '+e.wish));
-      const t=el('table');out.appendChild(el('div','tbl')).appendChild(t);
-      fillTable(t,['#','Họ tên','Số điện thoại','Xuất phát','Thôn'],ps.map((p,i)=>[String(i+1),p.name,p.phone,p.origin,p.thon]),[]);
-      ps.forEach(p=>csv.push([dayLabel(e.date),e.name,e.area,p.name,"'"+p.phone,p.origin,p.thon].map(q).join(',')));
-    });
-    const btn=el('button','','Sao chép danh sách xếp xe (CSV)');btn.style.marginTop='12px';
-    btn.onclick=async()=>{try{await navigator.clipboard.writeText(csv.join('\n'));toast('Đã sao chép danh sách xếp xe.')}catch(e){toast('Không sao chép được. Hãy chọn bảng và sao chép tay.')}};
-    out.appendChild(btn);
-  }catch(e){
-    m.textContent=e.status===401?'Mã không đúng.':e.status===503?'Chưa cài mã Ban tổ chức trên Cloudflare.':e.message;m.className='msg err';
+/* ---------- ADMIN ---------- */
+let akey='',adata=null;
+function showAdmin(on){
+  ['vWeek','vMonth','vSum'].forEach(i=>$(i).hidden=true);
+  document.querySelector('.tabs').hidden=on;document.querySelector('.intro').hidden=on;
+  $('vAdmin').hidden=!on;
+  if(!on){document.querySelector('.tabs').hidden=false;document.querySelector('.intro').hidden=false;setTab(tab)}
+}
+$('adminLink').onclick=e=>{e.preventDefault();showAdmin(true);window.scrollTo(0,0);if(akey&&!adata)aLoad()};
+$('aClose').onclick=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}showAdmin(false)};
+function amsg(t,err){const m=$('aMsg');m.textContent=t;m.className='msg'+(err?' err':'')}
+async function aApi(method,body){return api(method,'/api/admin',body,{'x-admin-key':akey})}
+async function aLoad(){
+  try{adata=await aApi('GET');$('aLogin').hidden=true;$('aPanel').hidden=false;amsg('');aRender()}
+  catch(e){
+    if(e.status===401||e.status===503){$('aLogin').hidden=false;$('aPanel').hidden=true;akey='';try{sessionStorage.removeItem('tg_akey')}catch(x){}}
+    amsg(e.message,true);
   }
-  $('aBtn').disabled=false;
+}
+$('aBtn').onclick=()=>{akey=$('akey').value;if(!akey){amsg('Vui lòng nhập mật khẩu.',true);return}try{sessionStorage.setItem('tg_akey',akey)}catch(e){}aLoad()};
+$('akey').addEventListener('keydown',e=>{if(e.key==='Enter')$('aBtn').click()});
+$('aReload').onclick=aLoad;
+$('aOut').onclick=()=>{akey='';adata=null;try{sessionStorage.removeItem('tg_akey')}catch(e){}$('akey').value='';$('aLogin').hidden=false;$('aPanel').hidden=true;amsg('')};
+function field(parent,label,val,max,type){
+  const w=el('div');w.appendChild(el('label','',label));
+  const i=document.createElement(type==='textarea'?'textarea':'input');i.value=val;i.maxLength=max;if(type==='textarea'){i.style.height='60px';i.style.fontSize='15px'}
+  w.appendChild(i);parent.appendChild(w);return i;
+}
+function aRender(){
+  const box=$('aList');box.textContent='';
+  if(!adata.events.length){box.appendChild(el('p','muted','Chưa có buổi nào.'));return}
+  adata.events.slice().sort((a,b)=>b.date<a.date?1:-1).forEach(e=>{
+    const ps=adata.participants.filter(p=>p.date===e.date);
+    const c=el('div','aev');
+    c.appendChild(el('h4','',`${dayLabel(e.date)}${e.date<todayIso?' (đã qua)':''} · ${ps.length} người đi`));
+    const g=el('div','grid2');
+    const fn=field(g,'Họ tên chủ nhà',e.name,60);
+    const w=el('div');w.appendChild(el('label','','Thôn'));const ft=document.createElement('select');
+    ['HN01','HN02','HN03','SG01','DN01'].forEach(t=>{const o=el('option','',t);o.value=t;ft.appendChild(o)});ft.value=e.thon;w.appendChild(ft);g.appendChild(w);
+    const fa=field(g,'Khu vực',e.area,80),fh=field(g,'Giờ đến',e.time,30);
+    c.appendChild(g);
+    const fw=field(c,'Mong muốn cần tháo gỡ',e.wish||'',300,'textarea');
+    const row=el('div','row');
+    const sv=el('button','pri','Lưu chỉnh sửa');
+    sv.onclick=async()=>{try{await aApi('POST',{action:'updateEvent',date:e.date,name:fn.value,thon:ft.value,area:fa.value,time:fh.value,wish:fw.value});toast('Đã lưu.');await aLoad();await load()}catch(x){amsg(x.message,true)}};
+    const dl=el('button','dng','Xóa buổi này');
+    dl.onclick=async()=>{if(!confirm(`Xóa buổi ${vnDate(e.date)} của ${e.name} và ${ps.length} người đã đăng ký đi?`))return;try{await aApi('POST',{action:'deleteEvent',date:e.date});toast('Đã xóa buổi.');await aLoad();await load()}catch(x){amsg(x.message,true)}};
+    row.append(sv,dl);c.appendChild(row);
+    c.appendChild(el('h4','','Người đăng ký đi'));
+    if(!ps.length)c.appendChild(el('p','muted','Chưa có ai.'));
+    else{
+      const wrap=el('div','tbl'),t=el('table');wrap.appendChild(t);c.appendChild(wrap);
+      fillTable(t,['#','Họ tên','Điện thoại','Xuất phát','Thôn',''],ps.map((p,i)=>[String(i+1),p.name,p.phone||'(không có)',p.origin||'(không có)',p.thon,'']),[]);
+      [...t.tBodies[0].rows].forEach((r,i)=>{
+        const p=ps[i],b=el('button','dng','Xóa');b.style.padding='2px 8px';
+        b.onclick=async()=>{if(!confirm(`Xóa ${p.name} khỏi buổi ${vnDate(e.date)}?`))return;try{await aApi('POST',{action:'deleteParticipant',date:e.date,pkey:p.pkey});toast('Đã xóa.');await aLoad();await load()}catch(x){amsg(x.message,true)}};
+        r.cells[5].appendChild(b);
+      });
+    }
+    box.appendChild(c);
+  });
+}
+$('aCsv').onclick=async()=>{
+  if(!adata)return;
+  const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+  const rows=['Ngày,Chủ nhà,Khu vực,Họ tên,Số điện thoại,Xuất phát,Thôn'];
+  adata.events.filter(e=>e.date>=todayIso).forEach(e=>adata.participants.filter(p=>p.date===e.date).forEach(p=>rows.push([dayLabel(e.date),e.name,e.area,p.name,"'"+p.phone,p.origin,p.thon].map(q).join(','))));
+  try{await navigator.clipboard.writeText(rows.join('\n'));toast('Đã sao chép danh sách xếp xe (các buổi sắp tới).')}catch(e){toast('Không sao chép được.')}
 };
+try{const k=sessionStorage.getItem('tg_akey');if(k){akey=k;$('akey').value=''}}catch(e){}
+function checkHash(){if(location.hash==='#admin'){showAdmin(true);if(akey&&!adata)aLoad()}}
+window.addEventListener('hashchange',checkHash);
 
 /* ---------- tải dữ liệu ---------- */
 $('wPrev').onclick=()=>{weekStart.setDate(weekStart.getDate()-7);openList=null;render()};
@@ -556,7 +615,7 @@ async function load(){
   }catch(e){toast('Chưa tải được lịch. Vui lòng tải lại trang.')}
 }
 weekStart=monday(today);
-render();load();
+render();load();checkHash();
 </script>
 </body>
 </html>
