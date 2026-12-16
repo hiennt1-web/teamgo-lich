@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: /api/registrations  (cần gắn D1 với tên biến "DB")
-// Chủ nhà đăng ký / hủy buổi TeamGo.
+// Chủ nhà đăng ký / hủy buổi TeamGo. Mở mọi ngày trong tuần, mỗi ngày một chủ nhà.
 const THON = ["HN01", "HN02", "HN03", "SG01", "DN01"];
 const LAST_DAY = "2027-12-31";
 
@@ -18,14 +18,10 @@ function todayVN() {
   return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-// Chủ nhật tuần thứ 2 hoặc thứ 4 của tháng
 function validDate(s) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s + "T00:00:00Z");
-  if (isNaN(d) || d.toISOString().slice(0, 10) !== s) return false;
-  if (d.getUTCDay() !== 0) return false;
-  const nth = Math.ceil(d.getUTCDate() / 7);
-  return nth === 2 || nth === 4;
+  return !isNaN(d) && d.toISOString().slice(0, 10) === s;
 }
 
 const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -44,7 +40,7 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch { return json({ error: "Dữ liệu không hợp lệ." }, 400); }
   const date = clean(b.date, 10), name = clean(b.name, 60), thon = clean(b.thon, 10);
   const area = clean(b.area, 80), time = clean(b.time, 30), token = clean(b.token, 80);
-  if (!validDate(date)) return json({ error: "Chỉ nhận Chủ nhật tuần thứ 2 và thứ 4 của tháng." }, 400);
+  if (!validDate(date)) return json({ error: "Ngày không hợp lệ." }, 400);
   if (date < todayVN() || date > LAST_DAY) return json({ error: "Ngày nằm ngoài thời gian mở đăng ký." }, 400);
   if (!name || !area || !time) return json({ error: "Vui lòng nhập đủ họ tên, khu vực và giờ đến." }, 400);
   if (!THON.includes(thon)) return json({ error: "Thôn không hợp lệ." }, 400);
