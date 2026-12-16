@@ -1,4 +1,5 @@
 // Cloudflare Pages Function: /api/registrations  (cần gắn D1 với tên biến "DB")
+// Chủ nhà đăng ký / hủy buổi TeamGo.
 const THON = ["HN01", "HN02", "HN03", "SG01", "DN01"];
 const LAST_DAY = "2027-12-31";
 
@@ -31,8 +32,10 @@ const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, m
 
 export async function onRequestGet({ env }) {
   const { results } = await env.DB.prepare(
-    "SELECT date, name, thon, area, time FROM registrations WHERE date >= ? ORDER BY date"
-  ).bind(todayVN()).all();
+    `SELECT r.date, r.name, r.thon, r.area, r.time,
+            (SELECT COUNT(*) FROM participants p WHERE p.date = r.date) AS going
+     FROM registrations r ORDER BY r.date`
+  ).all();
   return json(results);
 }
 
@@ -60,8 +63,14 @@ export async function onRequestDelete({ request, env }) {
   let b;
   try { b = await request.json(); } catch { return json({ error: "Dữ liệu không hợp lệ." }, 400); }
   const date = clean(b.date, 10), token = clean(b.token, 80);
-  const r = await env.DB.prepare("DELETE FROM registrations WHERE date = ? AND token_hash = ?")
-    .bind(date, await sha256(token)).run();
-  if (!r.meta.changes) return json({ error: "Không hủy được. Chỉ trình duyệt đã đăng ký mới tự hủy được." }, 403);
+  const hash = await sha256(token);
+  const own = await env.DB.prepare("SELECT 1 FROM registrations WHERE date = ? AND token_hash = ?")
+    .bind(date, hash).first();
+  if (!own) return json({ error: "Không hủy được. Chỉ trình duyệt đã đăng ký mới tự hủy được." }, 403);
+  if (date < todayVN()) return json({ error: "Buổi này đã diễn ra nên không thể hủy." }, 400);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM registrations WHERE date = ? AND token_hash = ?").bind(date, hash),
+    env.DB.prepare("DELETE FROM participants WHERE date = ?").bind(date),
+  ]);
   return json({ ok: true });
 }
